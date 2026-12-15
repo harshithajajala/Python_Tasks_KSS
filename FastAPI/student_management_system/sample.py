@@ -1,47 +1,91 @@
+# Import FastAPI and required modules
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List
 
+# Create FastAPI application
 app = FastAPI()
 
-class Todo(BaseModel):
-    id: int
-    title: str
-    completed: bool = False
+# Student data model
+class Student(BaseModel):
+    name: str
+    age: int
+    course: str
+    marks: float
 
-todos = []
+# Temporary student storage
+students = []
 
-@app.post("/todos")
-def create_todo(todo: Todo):
-    todos.append(todo)
-    return {"message": "Todo added", "data": todo}
+# Q1: Create FastAPI Application
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to Student Management System"
+    }
 
-@app.get("/todos")
-def get_todos():
-    return todos
+# Q2: Add Student
+@app.post("/students")
+def add_student(student: Student):
 
-@app.get("/todos/{todo_id}")
-def get_todo(todo_id: int):
-    for todo in todos:
-        if todo.id == todo_id:
-            return todo
-    raise HTTPException(status_code=404, detail="Todo not found")
+    new_student = student.dict()
+    new_student["id"] = len(students) + 1
 
+    students.append(new_student)
 
-@app.put("/todos/{todo_id}")
-def update_todo(todo_id: int, updated_todo: Todo):
-    for index, todo in enumerate(todos):
-        if todo.id == todo_id:
-            todos[index] = updated_todo
-            return {"message": "Updated successfully", "data": updated_todo}
-    raise HTTPException(status_code=404, detail="Todo not found")
+    return {
+        "message": "Student added successfully"
+    }
 
+# Q3: Get All Students
+@app.get("/students")
+def get_students():
 
+    return students
 
-@app.delete("/todos/{todo_id}")
-def delete_todo(todo_id: int):
-    for index, todo in enumerate(todos):
-        if todo.id == todo_id:
-            deleted = todos.pop(index)
-            return {"message": "Deleted successfully", "data": deleted}
-    raise HTTPException(status_code=404, detail="Todo not found")
+# Q4: Get Student By ID
+@app.get("/students/{id}")
+def get_student(id: int):
+
+    for student in students:
+        if student["id"] == id:
+            return student
+
+    raise HTTPException(
+        status_code=404,
+        detail="Student not found"
+    )
+
+# Q5: Update Student
+@app.put("/students/{id}")
+def update_student(id: int, updated_student: Student):
+
+    for student in students:
+        if student["id"] == id:
+
+            student["name"] = updated_student.name
+            student["age"] = updated_student.age
+            student["course"] = updated_student.course
+            student["marks"] = updated_student.marks
+
+            return {
+                "message": "Student updated successfully",
+                "student": student
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Student not found"
+    )
+
+# Q6: Delete Student
+@app.delete("/students/{id}")
+def delete_student(id: int):
+
+    for student in students:
+        if student["id"] == id:
+            students.remove(student)
+            return {"message": "Student deleted successfully"}
+
+    raise HTTPException(
+        status_code=404,
+        detail="Student not found"
+    )
