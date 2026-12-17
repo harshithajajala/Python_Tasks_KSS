@@ -36,7 +36,11 @@ app = FastAPI()
 
 MONGO_URL = "mongodb+srv://harshithajajala_db_user:6hHccIhJnLNERv8Z@cluster0.iwzefqg.mongodb.net/"
 
-connect(host=MONGO_URL, tlsCAFile=certifi.where())
+connect(
+    db="student_db",
+    host=MONGO_URL,
+    tlsCAFile=certifi.where()
+)
 
 # ------------------------------------------------------------
 # 🧱 MongoDB Model (Like SQLAlchemy Model)
