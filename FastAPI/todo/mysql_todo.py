@@ -16,10 +16,19 @@ app = FastAPI()
 # ------------------------------------------------------------
 # 🗄️ MySQL Configuration
 # ------------------------------------------------------------
-DATABASE_URL = "mysql+pymysql://root:1234@localhost:3306/todo_db"
+from sqlalchemy.engine import URL
+
+DATABASE_URL = URL.create(
+    drivername="mysql+pymysql",
+    username="root",
+    password="Chitti@1234",
+    host="localhost",
+    port=3306,
+    database="todo_db"
+)
 
 '''
-mysql+pymysql://root:1234@localhost:3306/todo_db
+mysql+pymysql://root:Chitti@1234@localhost:3306/todo_db
 │      │         │    │    │         │    │
 │      │         │    │    │         │    └── Database name
 │      │         │    │    │         └────── Port
